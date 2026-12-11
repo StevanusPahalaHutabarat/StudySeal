@@ -1,6 +1,3 @@
-with open("logindatabase.txt","a") as file:             
-    pass
-
 def nama_terdaftar(name):
     with open("logindatabase.txt","r") as file:
         for line in file:
@@ -12,7 +9,7 @@ def nama_terdaftar(name):
                 return True
     return False
 
-def login(name,password):
+def login(name,email,password):
     sukses = False
     with open("logindatabase.txt","r") as file:
         for line in file:
@@ -22,7 +19,8 @@ def login(name,password):
                 continue
             a = data[0]
             b = data[1].strip()
-            if (a==name and password == b):
+            c = data[2].strip()
+            if (a==name and b == email and password == c):
                 sukses = True
                 break
 
@@ -32,42 +30,62 @@ def login(name,password):
         print("Login Gagal, Silakan Coba Lagi")
     return sukses                                        
 
-def register(name,password):
-    if name == "":                                     
-        print("Register Gagal, nama tidak boleh kosong")
-        return False
-    if "," in name or "," in password:
-        print("Register Gagal, tidak boleh memakai tanda koma")
-        return False
+def register(name, email, password):
+    error = []
+
+    if name == "":
+        error.append("nama tidak boleh kosong")
+    elif "," in name:
+        error.append("nama tidak boleh memakai tanda koma")
+    elif nama_terdaftar(name):
+        error.append("nama sudah terdaftar")
+
+    simbol = 0
+    for huruf in email:
+        if huruf == "@":
+            simbol += 1
+
+    if simbol != 1:
+        error.append("email tidak valid")
+    elif "," in email:
+        error.append("email tidak boleh memakai tanda koma")
+
     if len(password) < 8:
-        print("Register Gagal, kata sandi minimal 8 karakter")
-        return False
-    if nama_terdaftar(name):
-        print("Register Gagal, nama sudah terdaftar")
+        error.append("kata sandi minimal 8 karakter")
+    elif "," in password:
+        error.append("kata sandi tidak boleh memakai tanda koma")
+
+    if len(error) > 0:
+        print("Register Gagal:")
+        for pesan in error:
+            print(pesan)
         return False
 
-    with open("logindatabase.txt","a") as file:
-        file.write(name+","+password+"\n")
+    file = open("logindatabase.txt", "a")
+    file.write(name + "," + email + "," + password + "\n")
+    file.close()
     print("Register berhasil, silakan masuk")
     return True
 
 def access(option):
     global name
-    if option == "Login":
+    if option.lower() == "login":
         name = input("Masukkan Nama : ")
+        email = input("Masukkan Email : ")
         password = input("Masukan Password : ")
-        return login(name,password)
+        return login(name,email,password)
     else:
-        print("Masukan Username dan Password anda yang baru")
+        print("Masukan Username, Email, dan Password anda yang baru")
         name = input("Masukkan Nama : ")
+        email = input("Masukkan Email : ")
         password = input("Masukan Password : ")
-        register(name,password)
+        register(name,email,password)
         return False
 
 def begin():
     global option
     option = input("Silahkan pilih Login/Register : ")
-    if option != "Login" and option != "Register":
+    if option.lower() != "login" and option.lower() != "register":
         begin()
 
 def logout():
