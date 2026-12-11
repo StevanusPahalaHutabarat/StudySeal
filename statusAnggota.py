@@ -135,8 +135,6 @@ def buat_label_awal():
 
     return label
 
-
-# Mengubah id label menjadi nama label
 def nama_status(data, id_label):
     for label in data["label"]:
         if label["id"] == id_label:
@@ -157,8 +155,6 @@ def tampilkan_label(data, pengguna):
     if not ada:
         print("Belum ada label.")
 
-
-# Hanya label milik sendiri yang bisa dipilih
 def cari_label(data, pengguna):
     tampilkan_label(data, pengguna)
 
@@ -249,8 +245,6 @@ def pilih_pengguna():
 
     return nama
 
-
-# Menu utama program
 def main():
     data = {"subtugas": [], "label": buat_label_awal()}
     pengguna = pilih_pengguna()
