@@ -5,8 +5,6 @@ anggota = [
     "Anggota 3"
 ]
 
-
-# Menampilkan seluruh subtugas
 def tampilkan_subtugas(data):
     print("\n=== DAFTAR SUBTUGAS ===")
 
@@ -23,18 +21,13 @@ def tampilkan_subtugas(data):
         print("Penanggung Jawab:", tugas["anggota"])
         print("Status         :", nama_status(data, tugas["status"]))
 
-
 def cari_subtugas(data):
     tampilkan_subtugas(data)
 
-    try:
-        id_cari = int(input("\nMasukkan ID subtugas: "))
-    except ValueError:
-        print("ID harus berupa angka!")
-        return None
+    id_cari = input("\nMasukkan ID subtugas: ")
 
     for tugas in data["subtugas"]:
-        if tugas["id"] == id_cari:
+        if str(tugas["id"]) == id_cari:
             return tugas
 
     print("Subtugas tidak ditemukan!")
@@ -43,7 +36,7 @@ def cari_subtugas(data):
 def tambah_subtugas(data):
     print("\n=== TAMBAH SUBTUGAS ===")
 
-    nama = input("Nama subtugas: ").strip()
+    nama = input("Nama subtugas: ")
 
     if nama == "":
         print("Nama subtugas tidak boleh kosong!")
@@ -55,28 +48,26 @@ def tambah_subtugas(data):
     id_baru = 1
 
     if len(data["subtugas"]) > 0:
-        id_baru = max(tugas["id"] for tugas in data["subtugas"]) + 1
+        id_baru = data["subtugas"][-1]["id"] + 1
 
     data["subtugas"].append({
         "id": id_baru,
         "nama": nama,
         "deskripsi": deskripsi,
         "tenggat": tenggat,
-        "anggota": None,
+        "anggota": "-",
         "status": None
     })
 
     print("Subtugas berhasil ditambahkan!")
 
-
-# Mengedit subtugas
 def edit_subtugas(data):
     tugas = cari_subtugas(data)
 
     if tugas is None:
         return
 
-    nama = input("Nama baru: ").strip()
+    nama = input("Nama baru: ")
 
     if nama == "":
         print("Nama tidak boleh kosong!")
@@ -88,15 +79,13 @@ def edit_subtugas(data):
 
     print("Subtugas berhasil diedit!")
 
-
-# Menghapus subtugas
 def hapus_subtugas(data):
     tugas = cari_subtugas(data)
 
     if tugas is None:
         return
 
-    konfirmasi = input("Yakin menghapus subtugas? (y/n): ").lower()
+    konfirmasi = input("Yakin menghapus subtugas? (y/n): ")
 
     if konfirmasi == "y":
         data["subtugas"].remove(tugas)
@@ -104,8 +93,18 @@ def hapus_subtugas(data):
     else:
         print("Penghapusan dibatalkan!")
 
+def pilih_anggota():
+    for i in range(len(anggota)):
+        print(i + 1, ".", anggota[i])
 
-# Memberikan subtugas kepada anggota
+    pilihan = input("Pilih nomor: ")
+
+    for i in range(len(anggota)):
+        if pilihan == str(i + 1):
+            return anggota[i]
+
+    return ""
+
 def penugasan_subtugas(data):
     tugas = cari_subtugas(data)
 
@@ -113,31 +112,18 @@ def penugasan_subtugas(data):
         return
 
     print("\n=== DAFTAR ANGGOTA ===")
+    nama = pilih_anggota()
 
-    for i, nama in enumerate(anggota):
-        print(i + 1, ".", nama)
-
-    try:
-        pilihan = int(input("Pilih anggota: "))
-    except ValueError:
-        print("Pilihan harus berupa angka!")
-        return
-
-    if pilihan < 1 or pilihan > len(anggota):
+    if nama == "":
         print("Anggota tidak ditemukan!")
         return
 
-    # Status dikosongkan hanya jika penanggung jawab berganti
-    if tugas["anggota"] != anggota[pilihan - 1]:
-        tugas["anggota"] = anggota[pilihan - 1]
+    if tugas["anggota"] != nama:
+        tugas["anggota"] = nama
         tugas["status"] = None
 
     print("Subtugas berhasil diberikan kepada", tugas["anggota"])
 
-
-# STATUS PER ANGGOA
-
-# Setiap pengguna otomatis punya tiga label awal
 def buat_label_awal():
     label = []
     id_label = 1
@@ -176,14 +162,10 @@ def tampilkan_label(data, pengguna):
 def cari_label(data, pengguna):
     tampilkan_label(data, pengguna)
 
-    try:
-        id_cari = int(input("Masukkan ID label: "))
-    except ValueError:
-        print("ID harus berupa angka!")
-        return None
+    id_cari = input("Masukkan ID label: ")
 
     for label in data["label"]:
-        if label["id"] == id_cari and label["pemilik"] == pengguna:
+        if str(label["id"]) == id_cari and label["pemilik"] == pengguna:
             return label
 
     print("Label tidak ditemukan!")
@@ -191,7 +173,7 @@ def cari_label(data, pengguna):
 
 
 def tambah_label(data, pengguna):
-    nama = input("Nama label baru: ").strip()
+    nama = input("Nama label baru: ")
 
     if nama == "":
         print("Nama label tidak boleh kosong!")
@@ -200,7 +182,7 @@ def tambah_label(data, pengguna):
     id_baru = 1
 
     if len(data["label"]) > 0:
-        id_baru = max(label["id"] for label in data["label"]) + 1
+        id_baru = data["label"][-1]["id"] + 1
 
     data["label"].append({"id": id_baru, "pemilik": pengguna, "nama": nama})
     print("Label berhasil ditambahkan!")
@@ -212,7 +194,7 @@ def edit_label(data, pengguna):
     if label is None:
         return
 
-    nama = input("Nama label baru: ").strip()
+    nama = input("Nama label baru: ")
 
     if nama == "":
         print("Nama label tidak boleh kosong!")
@@ -228,20 +210,17 @@ def hapus_label(data, pengguna):
     if label is None:
         return
 
-    # Label yang masih dipakai tidak boleh dihapus
     for tugas in data["subtugas"]:
         if tugas["status"] == label["id"]:
             print("Label masih dipakai subtugas, tidak bisa dihapus!")
             return
 
-    if input("Yakin menghapus label? (y/n): ").lower() == "y":
+    if input("Yakin menghapus label? (y/n): ") == "y":
         data["label"].remove(label)
         print("Label berhasil dihapus!")
     else:
         print("Penghapusan dibatalkan!")
 
-
-# Anggota hanya boleh mengubah status subtugas miliknya
 def perbarui_status(data, pengguna):
     tugas = cari_subtugas(data)
 
@@ -262,21 +241,16 @@ def perbarui_status(data, pengguna):
 
 
 def pilih_pengguna():
-    while True:
+    nama = ""
+
+    while nama == "":
         print("\n=== LOGIN (SIMULASI) ===")
+        nama = pilih_anggota()
 
-        for i, nama in enumerate(anggota):
-            print(i + 1, ".", nama)
-
-        pilihan = input("Pilih pengguna: ")
-
-        for i, nama in enumerate(anggota):
-            if pilihan == str(i + 1):
-                return nama
-
-        print("Pengguna tidak ditemukan!")
+    return nama
 
 
+# Menu utama program
 def main():
     data = {"subtugas": [], "label": buat_label_awal()}
     pengguna = pilih_pengguna()
