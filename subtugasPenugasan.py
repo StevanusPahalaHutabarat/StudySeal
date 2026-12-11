@@ -37,7 +37,7 @@ def lihat_subtugas():
 
     for s in subtugas:
         print("------------------------")
-        print("Nama             :", s["nama"])
+        print("Nama             :", nama)
         print("Deskripsi        :", s["deskripsi"])
         print("Tenggat          :", s["tenggat"])
         print("Penanggung jawab :", s["anggota"])
@@ -88,7 +88,7 @@ def hapus_subtugas():
     if i == -1:
         return
 
-    if input("Yakin hapus? (y/n): ") == "y":
+    if input("Yakin hapus? (yes/no): ") == "yes":
         subtugas.pop(i)
         print("Subtugas dihapus!")
 
@@ -109,7 +109,6 @@ def tugaskan_subtugas():
         subtugas[i]["status"] = "-"
 
     print("Subtugas ditugaskan!")
-
 
 def perbarui_status(pengguna):
     i = pilih_subtugas()
