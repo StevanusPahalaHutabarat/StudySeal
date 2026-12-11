@@ -299,7 +299,7 @@ def main():
             print("Program selesai.")
             break
         else:
-            print("Pilihan tidak tersedia!")
+            print("Pilihan tidak tersedia!"
 
 
 main()
