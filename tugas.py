@@ -1,266 +1,230 @@
-from datetime import datetime
-import os
+import utils
 
-with open("tugasdatabase.txt", "a") as file:
-    pass
+kolomTugas = utils.KOLOM_TUGAS
+
+
+def siapkanData():
+    alamat = utils.file_data("tugas")
+    if not utils.file_ada(alamat):
+        utils.simpan_data(alamat, kolomTugas, [])
 
 
 def ambilSemuaTugas():
-    daftarTugas = []
-    with open("tugasdatabase.txt", "r") as file:
-        for line in file:
-            data = line.strip().split(",")
-            if len(data) != 7:
-                continue
-            daftarTugas.append(data)
-    return daftarTugas
+    siapkanData()
+    return utils.baca_data(utils.file_data("tugas"), kolomTugas)
 
 
 def simpanSemuaTugas(daftarTugas):
-    with open("tugasdatabase.txt", "w") as file:
-        for data in daftarTugas:
-            file.write(data[0] + "," + data[1] + "," + data[2] + ",")
-            file.write(data[3] + "," + data[4] + "," + data[5] + ",")
-            file.write(data[6] + "\n")
+    utils.simpan_data(utils.file_data("tugas"), kolomTugas, daftarTugas)
 
 
-def jadwalMilikPemilik(idJadwal, pemilik):
-    if not os.path.exists("jadwaldatabase.txt"):
+def jamValid(jam):
+    if len(jam) != 5 or jam[2] != ":":
         return False
-
-    with open("jadwaldatabase.txt", "r") as file:
-        for line in file:
-            data = line.strip().split(",")
-            if len(data) == 7 and data[0] == idJadwal and data[1] == pemilik:
-                return True
-    return False
-
-
-def idTugasBaru(daftarTugas):
-    idBaru = 1
-    for data in daftarTugas:
-        if data[0].isdigit():
-            idData = int(data[0])
-            if idData >= idBaru:
-                idBaru = idData + 1
-    return str(idBaru)
-
-
-def deadlineValid(deadline):
-    try:
-        datetime.strptime(deadline, "%Y-%m-%d %H:%M")
-        return True
-    except ValueError:
+    if not utils.semua_angka(jam[0:2]) or not utils.semua_angka(jam[3:5]):
         return False
-
-
-def dataTugasValid(judulTugas, deskripsi, deadline):
-    if judulTugas == "" or deadline == "":
-        print("Tugas gagal disimpan, judul dan deadline tidak boleh kosong")
-        return False
-    if not deadlineValid(deadline):
-        print("Tugas gagal disimpan, gunakan format YYYY-MM-DD HH:MM")
-        return False
-    if "," in judulTugas or "," in deskripsi:
-        print("Tugas gagal disimpan, judul dan deskripsi tidak boleh memakai koma")
+    if int(jam[0:2]) > 23 or int(jam[3:5]) > 59:
         return False
     return True
 
 
-def tugasUntukJadwal(idJadwal, pemilik):
+def tanggalValid(tanggal):
+    if not utils.tanggal_valid(tanggal):
+        return False
+
+    tahun = int(tanggal[0:4])
+    bulan = int(tanggal[5:7])
+    hari = int(tanggal[8:10])
+    if tahun < 1:
+        return False
+
+    jumlahHari = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    if tahun % 400 == 0 or (tahun % 4 == 0 and tahun % 100 != 0):
+        jumlahHari[1] = 29
+    return hari <= jumlahHari[bulan - 1]
+
+
+def tenggatValid(tenggat):
+    if len(tenggat) != 16 or tenggat[10] != " ":
+        return False
+    return tanggalValid(tenggat[0:10]) and jamValid(tenggat[11:16])
+
+
+def jadwalMilikPemilik(idJadwal, idPemilik):
+    alamat = utils.file_data("jadwal")
+    if not utils.file_ada(alamat):
+        return False
+
+    kolomJadwal = ("id_jadwal", "id_pemilik", "nama_matkul", "hari", "jam_mulai", "jam_selesai", "ruangan")
+    jadwalKuliah = utils.baca_data(alamat, kolomJadwal)
+    jadwal = utils.cari_record(jadwalKuliah, "id_jadwal", idJadwal)
+    if len(jadwal) == 0:
+        return False
+    return jadwal["id_pemilik"] == idPemilik
+
+
+def aksesJadwal(idJadwal, idPemilik):
+    if not jadwalMilikPemilik(idJadwal, idPemilik):
+        utils.tampilan_error("Jadwal tidak ditemukan atau bukan milik pengguna ini.")
+        return False
+    return True
+
+
+def tugasUntukJadwal(idJadwal, idPemilik):
     daftarTugas = ambilSemuaTugas()
     tugasJadwal = []
-    for data in daftarTugas:
-        if data[1] == idJadwal and data[5] == pemilik:
-            tugasJadwal.append(data)
-
+    for tugas in daftarTugas:
+        if tugas["id_jadwal"] == idJadwal and tugas["id_pemilik"] == idPemilik:
+            tugasJadwal.append(tugas)
 
     for i in range(len(tugasJadwal)):
         for j in range(i + 1, len(tugasJadwal)):
-            if tugasJadwal[j][4] < tugasJadwal[i][4]:
+            if tugasJadwal[j]["tenggat_waktu"] < tugasJadwal[i]["tenggat_waktu"]:
                 sementara = tugasJadwal[i]
                 tugasJadwal[i] = tugasJadwal[j]
                 tugasJadwal[j] = sementara
     return tugasJadwal
 
 
-def lihatTugas(idJadwal, pemilik):
-    tugasJadwal = tugasUntukJadwal(idJadwal, pemilik)
-    print("\n==== DAFTAR TUGAS ====")
-    if len(tugasJadwal) == 0:
-        print("Belum ada tugas untuk mata kuliah ini.")
-        return
-
-    for data in tugasJadwal:
-        print("ID Tugas    : " + data[0])
-        print("Judul       : " + data[2])
-        print("Deskripsi   : " + data[3])
-        print("Deadline     : " + data[4])
-        print("Status      : " + data[6])
-        print("---------------------------")
+def lihatTugas(idJadwal, idPemilik):
+    if not aksesJadwal(idJadwal, idPemilik):
+        return False
+    tugasJadwal = tugasUntukJadwal(idJadwal, idPemilik)
+    print("\nDAFTAR TUGAS (tenggat terdekat lebih dulu)")
+    utils.cetak_table(tugasJadwal, ("id_tugas", "judul_tugas", "dekripsi", "tenggat_waktu", "status_tugas"))
+    return True
 
 
-def tambahTugas(idJadwal, pemilik):
-    if not jadwalMilikPemilik(idJadwal, pemilik):
-        print("Jadwal tidak ditemukan atau bukan milik akun ini.")
+def tambahTugas(idJadwal, idPemilik):
+    if not aksesJadwal(idJadwal, idPemilik):
         return False
 
-    print("\n==== TAMBAH TUGAS ====")
-    judulTugas = input("Judul tugas : ").strip()
-    deskripsi = input("Deskripsi (boleh kosong) : ").strip()
-    deadline = input("Deadline (YYYY-MM-DD HH:MM) : ").strip()
-
-    if not dataTugasValid(judulTugas, deskripsi, deadline):
+    judulTugas = utils.input_wajib("Judul tugas : ")
+    deskripsi = utils.input_optional("Deskripsi (boleh kosong) : ")
+    tenggat = utils.input_wajib("Tenggat (YYYY-MM-DD HH:MM) : ")
+    if not tenggatValid(tenggat):
+        utils.tampilan_error("Tanggal atau jam tidak valid. Gunakan YYYY-MM-DD HH:MM.")
         return False
 
     daftarTugas = ambilSemuaTugas()
-    idBaru = idTugasBaru(daftarTugas)
-    dataBaru = [idBaru, idJadwal, judulTugas, deskripsi, deadline, pemilik, "belum selesai"]
-    daftarTugas.append(dataBaru)
+    idBaru = utils.id_berikutnya(daftarTugas, "id_tugas")
+    tugasBaru = {"id_tugas": idBaru, "id_jadwal": idJadwal,
+                 "id_pemilik": idPemilik, "judul_tugas": judulTugas,
+                 "dekripsi": deskripsi, "tenggat_waktu": tenggat,
+                 "status_tugas": "belum selesai"}
+    daftarTugas.append(tugasBaru)
     simpanSemuaTugas(daftarTugas)
     print("Tugas berhasil ditambahkan.")
     return True
 
 
-def editTugas(idJadwal, pemilik):
-    lihatTugas(idJadwal, pemilik)
-    idPilihan = input("Masukkan ID tugas yang ingin diedit : ").strip()
+def pilihTugas(idJadwal, idPemilik, daftarTugas):
+    idPilihan = utils.input_wajib("Masukkan ID tugas (bukan nomor baris) : ")
+    if not utils.semua_angka(idPilihan):
+        utils.tampilan_error("ID tugas harus berupa angka.")
+        return {}
+
+    tugas = utils.cari_record(daftarTugas, "id_tugas", int(idPilihan))
+    if len(tugas) == 0:
+        utils.tampilan_error("Tugas tidak ditemukan.")
+        return {}
+    if tugas["id_jadwal"] != idJadwal or tugas["id_pemilik"] != idPemilik:
+        utils.tampilan_error("Tugas bukan milik pengguna atau jadwal ini.")
+        return {}
+    return tugas
+
+
+def editTugas(idJadwal, idPemilik):
+    if not lihatTugas(idJadwal, idPemilik):
+        return False
     daftarTugas = ambilSemuaTugas()
-
-    for data in daftarTugas:
-        if data[0] == idPilihan and data[1] == idJadwal and data[5] == pemilik:
-            print("Masukkan data tugas yang baru.")
-            judulTugas = input("Judul tugas : ").strip()
-            deskripsi = input("Deskripsi (boleh kosong) : ").strip()
-            deadline = input("Deadline (YYYY-MM-DD HH:MM) : ").strip()
-
-            if not dataTugasValid(judulTugas, deskripsi, deadline):
-                return False
-
-            data[2] = judulTugas
-            data[3] = deskripsi
-            data[4] = deadline
-            simpanSemuaTugas(daftarTugas)
-            print("Tugas berhasil diubah.")
-            return True
-
-    print("Tugas tidak ditemukan atau bukan milik jadwal ini.")
-    return False
-
-
-def hapusTugas(idJadwal, pemilik):
-    lihatTugas(idJadwal, pemilik)
-    idPilihan = input("Masukkan ID tugas yang ingin dihapus : ").strip()
-    daftarTugas = ambilSemuaTugas()
-    tugasDitemukan = False
-
-    for data in daftarTugas:
-        if data[0] == idPilihan and data[1] == idJadwal and data[5] == pemilik:
-            tugasDitemukan = True
-
-    if not tugasDitemukan:
-        print("Tugas tidak ditemukan atau bukan milik jadwal ini.")
+    tugas = pilihTugas(idJadwal, idPemilik, daftarTugas)
+    if len(tugas) == 0:
         return False
 
-    konfirmasi = input("Yakin ingin menghapus tugas ini? (Y/N) : ").strip()
-    if konfirmasi != "Y" and konfirmasi != "y":
-        print("Penghapusan tugas dibatalkan.")
+    print("Masukkan data tugas yang baru.")
+    judulTugas = utils.input_wajib("Judul tugas : ")
+    deskripsi = utils.input_optional("Deskripsi (boleh kosong) : ")
+    tenggat = utils.input_wajib("Tenggat (YYYY-MM-DD HH:MM) : ")
+    if not tenggatValid(tenggat):
+        utils.tampilan_error("Tanggal atau jam tidak valid. Data tidak disimpan.")
         return False
 
-    tugasBaru = []
-    for data in daftarTugas:
-        if data[0] != idPilihan or data[1] != idJadwal or data[5] != pemilik:
-            tugasBaru.append(data)
+    tugas["judul_tugas"] = judulTugas
+    tugas["dekripsi"] = deskripsi
+    tugas["tenggat_waktu"] = tenggat
+    simpanSemuaTugas(daftarTugas)
+    print("Tugas berhasil diubah.")
+    return True
 
-    simpanSemuaTugas(tugasBaru)
+
+def hapusTugas(idJadwal, idPemilik):
+    if not lihatTugas(idJadwal, idPemilik):
+        return False
+    daftarTugas = ambilSemuaTugas()
+    tugas = pilihTugas(idJadwal, idPemilik, daftarTugas)
+    if len(tugas) == 0:
+        return False
+    if not utils.konfirmasi_hapus(tugas["judul_tugas"]):
+        print("Penghapusan dibatalkan.")
+        return False
+
+    daftarBaru = []
+    for data in daftarTugas:
+        if data["id_tugas"] != tugas["id_tugas"]:
+            daftarBaru.append(data)
+    simpanSemuaTugas(daftarBaru)
     print("Tugas berhasil dihapus.")
     return True
 
 
-def ubahStatusTugas(idJadwal, pemilik):
-    lihatTugas(idJadwal, pemilik)
-    idPilihan = input("Masukkan ID tugas : ").strip()
+def ubahStatusTugas(idJadwal, idPemilik):
+    if not lihatTugas(idJadwal, idPemilik):
+        return False
     daftarTugas = ambilSemuaTugas()
+    tugas = pilihTugas(idJadwal, idPemilik, daftarTugas)
+    if len(tugas) == 0:
+        return False
 
-    for data in daftarTugas:
-        if data[0] == idPilihan and data[1] == idJadwal and data[5] == pemilik:
-            print("1. Belum selesai")
-            print("2. Selesai")
-            pilihanStatus = input("Pilih status : ").strip()
-            if pilihanStatus == "1":
-                data[6] = "belum selesai"
-            elif pilihanStatus == "2":
-                data[6] = "selesai"
-            else:
-                print("Pilihan status tidak tersedia.")
-                return False
-
-            simpanSemuaTugas(daftarTugas)
-            print("Status tugas berhasil diubah.")
-            return True
-
-    print("Tugas tidak ditemukan atau bukan milik jadwal ini.")
-    return False
+    utils.cetak_menu("STATUS TUGAS", "Belum selesai", "Selesai")
+    pilihan = utils.input_menu_angka(2)
+    if pilihan == 1:
+        tugas["status_tugas"] = "belum selesai"
+    else:
+        tugas["status_tugas"] = "selesai"
+    simpanSemuaTugas(daftarTugas)
+    print("Status tugas berhasil diubah.")
+    return True
 
 
-def menuTugas(idJadwal, pemilik, namaMatkul):
-    if not jadwalMilikPemilik(idJadwal, pemilik):
-        print("Jadwal tidak ditemukan atau bukan milik akun ini.")
+def hapusTugasDariJadwal(idJadwal):
+    daftarTugas = ambilSemuaTugas()
+    daftarBaru = []
+    for tugas in daftarTugas:
+        if tugas["id_jadwal"] != idJadwal:
+            daftarBaru.append(tugas)
+    simpanSemuaTugas(daftarBaru)
+
+
+def menuTugas(idJadwal, idPemilik):
+    if not aksesJadwal(idJadwal, idPemilik):
         return
-
-    pilihan = ""
-    while pilihan != "6":
-        print("\n==== MENU TUGAS: " + namaMatkul + " ====")
-        print("1. Lihat tugas")
-        print("2. Tambah tugas")
-        print("3. Edit tugas")
-        print("4. Hapus tugas")
-        print("5. Ubah status tugas")
-        print("6. Kembali")
-        pilihan = input("Pilih menu : ").strip()
-
-        if pilihan == "1":
-            lihatTugas(idJadwal, pemilik)
-        elif pilihan == "2":
-            tambahTugas(idJadwal, pemilik)
-        elif pilihan == "3":
-            editTugas(idJadwal, pemilik)
-        elif pilihan == "4":
-            hapusTugas(idJadwal, pemilik)
-        elif pilihan == "5":
-            ubahStatusTugas(idJadwal, pemilik)
-        elif pilihan == "6":
-            print("Kembali ke menu jadwal.")
-        else:
-            print("Pilihan tidak tersedia, silakan coba lagi.")
+    pilihan = 0
+    while pilihan != 6:
+        utils.cetak_menu("TUGAS JADWAL " + str(idJadwal), "Lihat tugas",
+                         "Tambah tugas", "Edit tugas", "Hapus tugas",
+                         "Ubah status tugas", "Kembali")
+        pilihan = utils.input_menu_angka(6)
+        if pilihan == 1:
+            lihatTugas(idJadwal, idPemilik)
+        elif pilihan == 2:
+            tambahTugas(idJadwal, idPemilik)
+        elif pilihan == 3:
+            editTugas(idJadwal, idPemilik)
+        elif pilihan == 4:
+            hapusTugas(idJadwal, idPemilik)
+        elif pilihan == 5:
+            ubahStatusTugas(idJadwal, idPemilik)
 
 
-def pilihJadwalTugas(pemilik):
-    if not os.path.exists("jadwaldatabase.txt"):
-        print("Belum ada jadwal mata kuliah.")
-        return
-
-    jadwalKuliah = []
-    with open("jadwaldatabase.txt", "r") as file:
-        for line in file:
-            data = line.strip().split(",")
-            if len(data) == 7 and data[1] == pemilik:
-                jadwalKuliah.append(data)
-
-    if len(jadwalKuliah) == 0:
-        print("Belum ada jadwal mata kuliah untuk akun ini.")
-        return
-
-    print("\n==== PILIH JADWAL MATA KULIAH ====")
-    for data in jadwalKuliah:
-        print(data[0] + ". " + data[2] + " - " + data[3])
-
-    idPilihan = input("Masukkan ID jadwal : ").strip()
-    for data in jadwalKuliah:
-        if data[0] == idPilihan:
-            menuTugas(data[0], pemilik, data[2])
-            return
-    print("ID jadwal tidak ditemukan.")
-
-
-pilihJadwalTugas("test")
+menuTugas(1, 1)
