@@ -1,6 +1,5 @@
 import utils
 
-
 def siapkan_database_pengguna():
     alamat = utils.file_data("pengguna")
     if utils.file_ada(alamat):
