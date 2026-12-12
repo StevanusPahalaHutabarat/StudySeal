@@ -1,14 +1,10 @@
+import utils
+
 daftar_pengguna = []
 daftar_tugas = []
 daftar_anggota_tugas = []
 daftar_subtugas = []
 daftar_undangan = []
-
-def cari_data(daftar, key, nilai):
-    for item in daftar:
-        if item[key] == nilai:
-            return item
-    return None
 
 def sudah_jadi_anggota(id_tugas, email):
     for a in daftar_anggota_tugas:
@@ -18,7 +14,7 @@ def sudah_jadi_anggota(id_tugas, email):
 
 def kirim_undangan(id_tugas, pengirim, email_tujuan):
     email_tujuan = email_tujuan.strip().lower()
-    tugas = cari_data(daftar_tugas, "id", id_tugas)
+    tugas = utils.cari_record(daftar_tugas, "id", id_tugas)
 
     if not email_tujuan:
         return False, "Email tidak boleh kosong."
@@ -26,7 +22,7 @@ def kirim_undangan(id_tugas, pengirim, email_tujuan):
         return False, "Tugas tidak ditemukan."
     if tugas["pemilik"] != pengirim:
         return False, "Hanya pemilik tugas yang boleh mengundang."
-    if not cari_data(daftar_pengguna, "email", email_tujuan):
+    if not utils.cari_record(daftar_pengguna, "email", email_tujuan):
         return False, "Email belum terdaftar."
     if email_tujuan == pengirim:
         return False, "Tidak bisa mengundang diri sendiri."
@@ -37,18 +33,18 @@ def kirim_undangan(id_tugas, pengirim, email_tujuan):
         if u["id_tugas"] == id_tugas and u["penerima"] == email_tujuan and u["status"] == "menunggu":
             return False, "Undangan sebelumnya masih menunggu jawaban."
 
-    daftar_undangan.append({
-        "id": len(daftar_undangan) + 1,
-        "id_tugas": id_tugas,
-        "pengirim": pengirim,
-        "penerima": email_tujuan,
-        "status": "menunggu",
-    })
+    daftar_undangan.append(utils.buat_record(
+        id=utils.id_berikutnya(daftar_undangan, "id"),
+        id_tugas=id_tugas,
+        pengirim=pengirim,
+        penerima=email_tujuan,
+        status="menunggu",
+    ))
     return True, f"Undangan ke {email_tujuan} berhasil dikirim."
 
 
 def jawab_undangan(id_undangan, email_login, terima=True):
-    u = cari_data(daftar_undangan, "id", id_undangan)
+    u = utils.cari_record(daftar_undangan, "id", id_undangan)
 
     if not u:
         return False, "Undangan tidak ditemukan."
@@ -59,11 +55,11 @@ def jawab_undangan(id_undangan, email_login, terima=True):
 
     if terima:
         u["status"] = "diterima"
-        daftar_anggota_tugas.append({
-            "id_tugas": u["id_tugas"],
-            "email": email_login,
-            "peran": "anggota"
-        })
+        daftar_anggota_tugas.append(utils.buat_record(
+            id_tugas=u["id_tugas"],
+            email=email_login,
+            peran="anggota",
+        ))
         return True, "Undangan diterima."
     else:
         u["status"] = "ditolak"
@@ -71,7 +67,7 @@ def jawab_undangan(id_undangan, email_login, terima=True):
 
 
 def daftar_anggota(id_tugas, email_login):
-    if not cari_data(daftar_tugas, "id", id_tugas):
+    if not utils.cari_record(daftar_tugas, "id", id_tugas):
         return False, "Tugas tidak ditemukan."
     if not sudah_jadi_anggota(id_tugas, email_login):
         return False, "Anda bukan anggota tugas ini."
@@ -81,7 +77,7 @@ def daftar_anggota(id_tugas, email_login):
 
 
 def keluarkan_anggota(id_tugas, pelaksana, email_anggota, konfirmasi=False):
-    tugas = cari_data(daftar_tugas, "id", id_tugas)
+    tugas = utils.cari_record(daftar_tugas, "id", id_tugas)
 
     if not tugas:
         return False, "Tugas tidak ditemukan."
@@ -109,7 +105,7 @@ def daftar_undangan_masuk(email_login):
     hasil = []
     for u in daftar_undangan:
         if u["penerima"] == email_login and u["status"] == "menunggu":
-            tugas = cari_data(daftar_tugas, "id", u["id_tugas"])
+            tugas = utils.cari_record(daftar_tugas, "id", u["id_tugas"])
             hasil.append({
                 "id_undangan": u["id"],
                 "tugas": tugas["nama"] if tugas else "(tugas dihapus)",
