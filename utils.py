@@ -1,14 +1,13 @@
-from tkinter import filedialog
 import os
 import time
 
 # root
-KOLOM_PENGGULA = ("id_pengguna", "nama", "email", "kata_sandi")
+KOLOM_PENGGUNA = ("id_pengguna", "nama", "email", "kata_sandi")
 KOLOM_JADWAL = ("id_jadwal", "id_pemilik", "id_matkul", "hari", "jam_mulai", "jam_selesai", "ruangan")
 KOLOM_TUGAS = ("id_tugas", "id_jadwal", "id_pemilik", "judul_tugas", "dekripsi", "tenggat_waktu", "status_tugas")
 KOLOM_ANGGOTA = ("id_anggota", "id_tugas", "id_pengguna", "peran", "status_undangan", "tanggal_undangan", "tanggal_bergabung")
 KOLOM_SUBTUGAS = ("id_subtugas", "id_tugas", "id_anggota", "id_label_status", "nama_subtugas", "dekripsi", "tenggat_waktu", "waktu_pembaruan")
-KOLOM_LABEL = ("id_label_tugas", "id_pemilik", "id_label_status", "warna")
+KOLOM_LABEL = ("id_label_status", "id_pemilik", "nama_label_status", "warna")
 
 # global variable
 FOLDER_DATA = "data"
@@ -56,13 +55,13 @@ def input_wajib(pesan):
         if text != "":
             return text
         tampilan_error("isian ini tidak boleh kosong")
-    
+
 def input_menu_angka(jumlah_pilihan, nol_batas=False):
     if nol_batas:
         batas_bawah = 0
     else:
         batas_bawah = 1
-    
+
     while True:
         text = input("Pilih (angka): ").strip()
         if not semua_angka(text):
@@ -77,9 +76,9 @@ def input_menu_angka(jumlah_pilihan, nol_batas=False):
 def konfirmasi_hapus(nama_item="data ini"):
     while True:
         jawaban = input(f"yakin menghapus item {nama_item}? (Y/n)").strip().lower()
-        if jawaban == "y" or jawaban == "Y" or jawaban == "":
+        if jawaban == "y" or jawaban == "":
             return True
-        elif jawaban == "n" or jawaban == "N":
+        elif jawaban == "n":
             return False
         else:
             tampilan_error("Jawab dengan y atau n")
@@ -88,7 +87,7 @@ def cetak_table(data, kolom_tampil):
     if len(data) == 0:
         print("(belum ada data)")
         return
-    
+
     header = "no. "
     for kolom in kolom_tampil:
         header = header + " / " + kolom
@@ -105,7 +104,7 @@ def cetak_table(data, kolom_tampil):
 def jeda():
     input("Tekan Enter untuk lanjut...")
 
-# VALIDASI JAM & JAM
+# VALIDASI TANGGAL & JAM
 
 def tanggal_valid(text):
     if len(text) != 10:
@@ -113,7 +112,7 @@ def tanggal_valid(text):
 
     if text[4] != "-" or text[7] != "-":
         return False
-    
+
     tahun = text[0:4]
     bulan = text[5:7]
     hari = text[8:10]
@@ -138,29 +137,35 @@ def tanggal_valid(text):
 def jam_valid(text):
     if len(text) != 5:
         return False
-    
+
     if text[2] != ":":
         return False
 
     jam = text[0:2]
     menit = text[3:5]
 
-    if jam < 0 or jam > 23:
+    if not semua_angka(jam) or not semua_angka(menit):
         return False
-    
-    if menit < 0 or menit > 59:
+
+    angka_jam = int(jam)
+    angka_menit = int(menit)
+
+    if angka_jam < 0 or angka_jam > 23:
+        return False
+
+    if angka_menit < 0 or angka_menit > 59:
         return False
 
     return True
 
 def validasi_tanggal_jam(tanggal, jam):
-    return jam_valid(tanggal) and jam_valid(jam)
+    return tanggal_valid(tanggal) and jam_valid(jam)
 
 def jam_ke_menit(jam):
     return int(jam[0:2]) * 60 + int(jam[3:5])
 
 def tanggal_hari_ini():
-    return time.strptime("%Y-%m-%d")
+    return time.strftime("%Y-%m-%d")
 
 def waktu_sekarang():
     return time.strftime("%Y-%m-%d %H:%M")
@@ -179,9 +184,9 @@ def gabung(daftar_nilai, pemisah="|"):
         text_nilai.append(str(item))
     return pemisah.join(text_nilai)
 
-def siapkan_foder_data():
+def siapkan_folder_data():
     daftar_table = (
-        ("pengguna", KOLOM_PENGGULA),
+        ("pengguna", KOLOM_PENGGUNA),
         ("jadwal", KOLOM_JADWAL),
         ("tugas", KOLOM_TUGAS),
         ("anggota", KOLOM_ANGGOTA),
@@ -191,24 +196,24 @@ def siapkan_foder_data():
 
     for nama, kolom in daftar_table:
         alamat = file_data(nama)
-        if not file_data(alamat):
+        if not file_ada(alamat):
             simpan_data(alamat, kolom, [])
 
 def baca_data(nama_file, kolom):
-    if not file_data(nama_file):
+    if not file_ada(nama_file):
         return []
-    
+
     hasil = []
     with open(nama_file, "r") as f:
         semua_baris = f.readlines()
-    
+
     for i in range(1, len(semua_baris)):
         baris = semua_baris[i].strip()
         nilai = baris.split("|")
 
         if len(nilai) != len(kolom):
             continue
-        
+
         record = {}
         for j in range(len(kolom)):
             nama_kolom = kolom[j]
@@ -218,9 +223,9 @@ def baca_data(nama_file, kolom):
                 record[nama_kolom] = int(isi_data)
             else:
                 record[nama_kolom] = isi_data
-        
+
         hasil.append(record)
-    
+
     return hasil
 
 def simpan_data(nama_file, kolom, data):
@@ -230,20 +235,20 @@ def simpan_data(nama_file, kolom, data):
         nilai = []
         for k in kolom:
             nilai.append(record[k])
-        baris_file.append(gabung(nilai)+"\n")
-    
+        baris_file.append(gabung(nilai) + "\n")
+
     with open(nama_file, "w") as f:
         f.writelines(baris_file)
 
 def tambah_data(nama_file, kolom, record):
-    if not file_data(nama_file):
+    if not file_ada(nama_file):
         simpan_data(nama_file, kolom, [record])
         return
-    
+
     nilai = []
     for k in kolom:
         nilai.append(record[k])
-    
+
     with open(nama_file, "a") as f:
         f.write(gabung(nilai) + "\n")
 
@@ -252,7 +257,7 @@ def id_berikutnya(daftar, kunci):
     for record in daftar:
         if record[kunci] > terbesar:
             terbesar = record[kunci]
-    
+
     return terbesar + 1
 
 def cari_record(daftar, kunci, nilai):
@@ -266,7 +271,7 @@ def apakah_pemilik_tugas(id_pengguna, id_tugas):
     tugas = cari_record(daftar_tugas, "id_tugas", id_tugas)
     if len(tugas) == 0:
         return False
-    
+
     if tugas["id_pemilik"] == id_pengguna:
         return True
     else:
