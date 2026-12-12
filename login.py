@@ -1,28 +1,45 @@
-def nama_terdaftar(name):
-    with open("logindatabase.txt","r") as file:
-        for line in file:
-            line = line.strip()
-            data = line.split(",")
-            if len(data) != 2:                           
-                continue
-            if data[0] == name:
-                return True
-    return False
+import utils
 
-def login(name,email,password):
-    sukses = False
-    with open("logindatabase.txt","r") as file:
-        for line in file:
-            line = line.strip()
-            data = line.split(",")
-            if len(data) != 2:                           
-                continue
-            a = data[0]
-            b = data[1].strip()
-            c = data[2].strip()
-            if (a==name and b == email and password == c):
-                sukses = True
-                break
+
+def siapkan_database_pengguna():
+    alamat = utils.file_data("pengguna")
+    if utils.file_ada(alamat):
+        return
+
+    daftar = []
+    if utils.file_ada("logindatabase.txt"):
+        with open("logindatabase.txt", "r") as file:
+            for line in file:
+                data = line.strip().split(",")
+                if len(data) != 3:
+                    continue
+
+                daftar.append(utils.buat_record(
+                    id_pengguna=len(daftar) + 1,
+                    nama=data[0],
+                    email=data[1].strip(),
+                    kata_sandi=data[2].strip(),
+                ))
+
+    utils.simpan_data(alamat, utils.KOLOM_PENGGUNA, daftar)
+
+
+def baca_semua_pengguna():
+    return utils.baca_data(utils.file_data("pengguna"), utils.KOLOM_PENGGUNA)
+
+
+def nama_terdaftar(name):
+    pengguna = utils.cari_record(baca_semua_pengguna(), "nama", name)
+    return bool(pengguna)
+
+
+def login(name, email, password):
+    pengguna = utils.cari_record(baca_semua_pengguna(), "nama", name)
+    sukses = bool(
+        pengguna
+        and pengguna["email"] == email
+        and pengguna["kata_sandi"] == password
+    )
 
     if sukses:
         print("Login Berhasil, Silakan Masuk")
@@ -61,30 +78,39 @@ def register(name, email, password):
             print(pesan)
         return False
 
-    file = open("logindatabase.txt", "a")
-    file.write(name + "," + email + "," + password + "\n")
-    file.close()
+    daftar = baca_semua_pengguna()
+    record = utils.buat_record(
+        id_pengguna=utils.id_berikutnya(daftar, "id_pengguna"),
+        nama=name,
+        email=email,
+        kata_sandi=password,
+    )
+    utils.tambah_data(
+        utils.file_data("pengguna"),
+        utils.KOLOM_PENGGUNA,
+        record,
+    )
     print("Register berhasil, silakan masuk")
     return True
 
 def access(option):
     global name
     if option.lower() == "login":
-        name = input("Masukkan Nama : ")
-        email = input("Masukkan Email : ")
-        password = input("Masukan Password : ")
-        return login(name,email,password)
+        name = utils.input_optional("Masukkan Nama : ")
+        email = utils.input_optional("Masukkan Email : ")
+        password = utils.input_optional("Masukan Password : ")
+        return login(name, email, password)
     else:
         print("Masukan Username, Email, dan Password anda yang baru")
-        name = input("Masukkan Nama : ")
-        email = input("Masukkan Email : ")
-        password = input("Masukan Password : ")
-        register(name,email,password)
+        name = utils.input_optional("Masukkan Nama : ")
+        email = utils.input_optional("Masukkan Email : ")
+        password = utils.input_optional("Masukan Password : ")
+        register(name, email, password)
         return False
 
 def begin():
     global option
-    option = input("Silahkan pilih Login/Register : ")
+    option = utils.input_optional("Silahkan pilih Login/Register : ")
     if option.lower() != "login" and option.lower() != "register":
         begin()
 
@@ -100,6 +126,7 @@ def fitur():
         print("==== SELAMAT DATANG DI STUDY SEAL ====")
 
 sesi = False
+siapkan_database_pengguna()
 while not sesi:
     begin()
     sesi = access(option)
