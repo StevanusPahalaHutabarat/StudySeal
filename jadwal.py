@@ -1,7 +1,7 @@
 import utils
 import tugas
 
-kolomJadwal = ("id_jadwal", "id_pemilik", "nama_matkul", "hari", "jam_mulai", "jam_selesai", "ruangan")
+kolomJadwal = utils.KOLOM_JADWAL
 daftarHari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
 
@@ -151,7 +151,3 @@ def menuJadwal(idPemilik):
             hapusJadwal(idPemilik)
         elif pilihan == 5:
             bukaTugas(idPemilik)
-
-
-
-menuJadwal(1)
