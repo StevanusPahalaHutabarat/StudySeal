@@ -1,4 +1,10 @@
 import utils
+import label_status
+
+sesi = False
+pengguna_aktif = {}
+name = ""
+option = ""
 
 
 def siapkan_database_pengguna():
@@ -17,7 +23,7 @@ def siapkan_database_pengguna():
                 daftar.append(utils.buat_record(
                     id_pengguna=len(daftar) + 1,
                     nama=data[0],
-                    email=data[1].strip(),
+                    email=data[1].strip().lower(),
                     kata_sandi=data[2].strip(),
                 ))
 
@@ -25,6 +31,7 @@ def siapkan_database_pengguna():
 
 
 def baca_semua_pengguna():
+    siapkan_database_pengguna()
     return utils.baca_data(utils.file_data("pengguna"), utils.KOLOM_PENGGUNA)
 
 
@@ -33,19 +40,30 @@ def nama_terdaftar(name):
     return bool(pengguna)
 
 
+def email_terdaftar(email):
+    for p in baca_semua_pengguna():
+        if p["email"].lower() == email.lower():
+            return True
+    return False
+
+
 def login(name, email, password):
+    global pengguna_aktif
     pengguna = utils.cari_record(baca_semua_pengguna(), "nama", name)
     sukses = bool(
         pengguna
-        and pengguna["email"] == email
+        and pengguna["email"].lower() == email.lower()
         and pengguna["kata_sandi"] == password
     )
 
     if sukses:
+        pengguna_aktif = pengguna
         print("Login Berhasil, Silakan Masuk")
     else:
+        pengguna_aktif = {}
         print("Login Gagal, Silakan Coba Lagi")
-    return sukses                                        
+    return sukses
+
 
 def register(name, email, password):
     error = []
@@ -62,10 +80,12 @@ def register(name, email, password):
         if huruf == "@":
             simbol += 1
 
-    if simbol != 1:
+    if simbol != 1 or "." not in email:
         error.append("email tidak valid")
     elif "," in email:
         error.append("email tidak boleh memakai tanda koma")
+    elif email_terdaftar(email):
+        error.append("email sudah terdaftar")
 
     if len(password) < 8:
         error.append("kata sandi minimal 8 karakter")
@@ -79,10 +99,11 @@ def register(name, email, password):
         return False
 
     daftar = baca_semua_pengguna()
+    id_baru = utils.id_berikutnya(daftar, "id_pengguna")
     record = utils.buat_record(
-        id_pengguna=utils.id_berikutnya(daftar, "id_pengguna"),
+        id_pengguna=id_baru,
         nama=name,
-        email=email,
+        email=email.lower(),
         kata_sandi=password,
     )
     utils.tambah_data(
@@ -90,34 +111,42 @@ def register(name, email, password):
         utils.KOLOM_PENGGUNA,
         record,
     )
+    label_status.buat_label_awal(id_baru)
     print("Register berhasil, silakan masuk")
     return True
+
 
 def access(option):
     global name
     if option.lower() == "login":
         name = utils.input_optional("Masukkan Nama : ")
-        email = utils.input_optional("Masukkan Email : ")
+        email = utils.input_optional("Masukkan Email : ").lower()
         password = utils.input_optional("Masukan Password : ")
         return login(name, email, password)
     else:
         print("Masukan Username, Email, dan Password anda yang baru")
         name = utils.input_optional("Masukkan Nama : ")
-        email = utils.input_optional("Masukkan Email : ")
+        email = utils.input_optional("Masukkan Email : ").lower()
         password = utils.input_optional("Masukan Password : ")
         register(name, email, password)
         return False
 
+
 def begin():
     global option
-    option = utils.input_optional("Silahkan pilih Login/Register : ")
-    if option.lower() != "login" and option.lower() != "register":
-        begin()
+    while True:
+        option = utils.input_optional("Silahkan pilih Login/Register/Keluar : ")
+        if option.lower() in ("login", "register", "keluar"):
+            break
+        utils.tampilan_error("Pilih Login, Register, atau Keluar.")
+
 
 def logout():
-    global sesi
+    global sesi, pengguna_aktif
     sesi = False
+    pengguna_aktif = {}
     print("Anda telah keluar.")
+
 
 def fitur():
     if sesi == False:
@@ -125,15 +154,18 @@ def fitur():
     else:
         print("==== SELAMAT DATANG DI STUDY SEAL ====")
 
-sesi = False
-siapkan_database_pengguna()
-while not sesi:
-    begin()
-    sesi = access(option)
 
-fitur()
+def jalankan_login():
+    global sesi, pengguna_aktif
+    sesi = False
+    pengguna_aktif = {}
+    siapkan_database_pengguna()
 
-perintah = input("Ketik logout untuk keluar : ")
-if perintah == "logout":
-    logout()
+    while not sesi:
+        begin()
+        if option.lower() == "keluar":
+            return {}
+        sesi = access(option)
+
     fitur()
+    return pengguna_aktif
