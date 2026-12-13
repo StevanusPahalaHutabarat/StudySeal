@@ -37,7 +37,9 @@ def baca_semua_pengguna():
 
 def nama_terdaftar(name):
     pengguna = utils.cari_record(baca_semua_pengguna(), "nama", name)
-    return bool(pengguna)
+    if len(pengguna) > 0:
+        return True
+    return False
 
 
 def email_terdaftar(email):
@@ -50,11 +52,11 @@ def email_terdaftar(email):
 def login(name, email, password):
     global pengguna_aktif
     pengguna = utils.cari_record(baca_semua_pengguna(), "nama", name)
-    sukses = bool(
-        pengguna
-        and pengguna["email"].lower() == email.lower()
-        and pengguna["kata_sandi"] == password
-    )
+
+    sukses = False
+    if len(pengguna) > 0:
+        if pengguna["email"].lower() == email.lower() and pengguna["kata_sandi"] == password:
+            sukses = True
 
     if sukses:
         pengguna_aktif = pengguna

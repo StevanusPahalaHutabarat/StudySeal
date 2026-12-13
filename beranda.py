@@ -67,7 +67,7 @@ def lihat_semua_tugas(id_pengguna, naik=True):
 def apakah_tugas_kolaborasi(id_tugas):
     semua_anggota = baca_semua_anggota()
     for a in semua_anggota:
-        if a["id_tugas"] == id_tugas and a["peran"] == "anggota":
+        if a["id_tugas"] == id_tugas and a["peran"] == "anggota" and a["status_undangan"] == "diterima":
             return True
     return False
 
