@@ -228,32 +228,19 @@ def penugasan_subtugas(id_tugas):
         )
     
     
-def main(id_pengguna=None):
+def main():
     utils.siapkan_folder_data()
-
-    if id_pengguna is None:
-        id_pengguna_text = input("Masukkan ID pengguna pemilik tugas: ").strip()
-        if not utils.semua_angka(id_pengguna_text):
-            utils.tampilan_error("ID pengguna harus berupa angka.")
-            return
-        id_pengguna = int(id_pengguna_text)
-
-    daftar_tugas = ambil_data("tugas", utils.KOLOM_TUGAS)
-    tugas_saya = [t for t in daftar_tugas if t["id_pemilik"] == id_pengguna]
-    if len(tugas_saya) == 0:
-        utils.tampilan_error("Belum ada tugas yang Anda miliki.")
-        return
-
-    print("\n=== DAFTAR TUGAS ANDA ===")
-    utils.cetak_table(tugas_saya, ["id_tugas", "judul_tugas", "tenggat_waktu"])
-
+    
+    id_pengguna = input("Masukkan ID pengguna pemilik tugas: ").strip()
     id_tugas_text = input("Masukkan ID tugas: ").strip()
-    if not utils.semua_angka(id_tugas_text):
-        utils.tampilan_error("ID tugas harus berupa angka.")
+    
+    if not utils.semua_angka(id_pengguna) or not utils.semua_angka(id_tugas_text):
+        utils.tampilan_error("ID pengguna dan ID tugas harus berupa angka.")
         return
-
+    
+    id_pengguna = int(id_pengguna)
     id_tugas = int(id_tugas_text)
-
+    
     if not utils.apakah_pemilik_tugas(id_pengguna, id_tugas):
         utils.tampilan_error("Pengguna bukan pemilik tugas tersebut.")
         return
@@ -283,3 +270,7 @@ def main(id_pengguna=None):
             break
         else:
             utils.tampilan_error("Menu tidak tersedia.")
+    
+    
+if __name__ == "__main__":
+    main()
