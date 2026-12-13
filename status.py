@@ -6,25 +6,15 @@ def ambil_data(nama, kolom):
 
 
 def simpan_subtugas(data):
-    utils.simpan_data(
-        utils.file_data("subtugas"),
-        utils.KOLOM_SUBTUGAS,
-        data
-    )
+    utils.simpan_data(utils.file_data("subtugas"), utils.KOLOM_SUBTUGAS, data)
 
 
 def simpan_label(data):
-    utils.simpan_data(
-        utils.file_data("label"),
-        utils.KOLOM_LABEL,
-        data
-    )
+    utils.simpan_data(utils.file_data("label"), utils.KOLOM_LABEL, data)
 
 
 def nama_pengguna(daftar_pengguna, id_pengguna):
-    pengguna = utils.cari_record(
-        daftar_pengguna, "id_pengguna", id_pengguna
-    )
+    pengguna = utils.cari_record(daftar_pengguna, "id_pengguna", id_pengguna)
     if pengguna:
         return pengguna["nama"]
     return "Pengguna ID " + str(id_pengguna)
@@ -34,9 +24,7 @@ def nama_status(daftar_label, id_label):
     if id_label == "":
         return "Belum ditentukan"
 
-    label = utils.cari_record(
-        daftar_label, "id_label_status", id_label
-    )
+    label = utils.cari_record(daftar_label, "id_label_status", id_label)
     if label:
         return label["nama_label_status"]
     return "Label tidak ditemukan"
@@ -44,9 +32,7 @@ def nama_status(daftar_label, id_label):
 
 def siapkan_label_awal(id_pengguna):
     label = ambil_data("label", utils.KOLOM_LABEL)
-    milik_pengguna = [
-        x for x in label if x["id_pemilik"] == id_pengguna
-    ]
+    milik_pengguna = [x for x in label if x["id_pemilik"] == id_pengguna]
 
     if milik_pengguna:
         return label
@@ -57,7 +43,7 @@ def siapkan_label_awal(id_pengguna):
             id_label_status=utils.id_berikutnya(label, "id_label_status"),
             id_pemilik=id_pengguna,
             nama_label_status=nama,
-            warna=""
+            warna="",
         )
         label.append(record)
 
@@ -113,9 +99,7 @@ def pilih_subtugas_milik_pengguna(id_pengguna):
         utils.tampilan_error("ID subtugas harus berupa angka.")
         return None
 
-    tugas = utils.cari_record(
-        subtugas, "id_subtugas", int(id_cari)
-    )
+    tugas = utils.cari_record(subtugas, "id_subtugas", int(id_cari))
     if not tugas:
         utils.tampilan_error("Subtugas tidak ditemukan atau bukan milik Anda.")
         return None
@@ -125,9 +109,7 @@ def pilih_subtugas_milik_pengguna(id_pengguna):
 
 def tampilkan_label(id_pengguna):
     label = ambil_data("label", utils.KOLOM_LABEL)
-    milik_pengguna = [
-        x for x in label if x["id_pemilik"] == id_pengguna
-    ]
+    milik_pengguna = [x for x in label if x["id_pemilik"] == id_pengguna]
 
     print("\n=== LABEL STATUS SAYA ===")
     if not milik_pengguna:
@@ -136,17 +118,17 @@ def tampilkan_label(id_pengguna):
 
     for item in milik_pengguna:
         print(
-            item["id_label_status"], ".",
+            item["id_label_status"],
+            ".",
             item["nama_label_status"],
-            "| Warna:", item["warna"] or "-"
+            "| Warna:",
+            item["warna"] or "-",
         )
 
 
 def cari_label(id_pengguna):
     label = ambil_data("label", utils.KOLOM_LABEL)
-    milik_pengguna = [
-        x for x in label if x["id_pemilik"] == id_pengguna
-    ]
+    milik_pengguna = [x for x in label if x["id_pemilik"] == id_pengguna]
 
     if not milik_pengguna:
         print("Belum ada label status.")
@@ -159,9 +141,7 @@ def cari_label(id_pengguna):
         utils.tampilan_error("ID label harus berupa angka.")
         return None
 
-    hasil = utils.cari_record(
-        milik_pengguna, "id_label_status", int(id_cari)
-    )
+    hasil = utils.cari_record(milik_pengguna, "id_label_status", int(id_cari))
     if not hasil:
         utils.tampilan_error("Label tidak ditemukan.")
         return None
@@ -174,7 +154,10 @@ def tambah_label(id_pengguna):
     nama = utils.input_wajib("Nama label baru: ")
 
     for item in label:
-        if item["id_pemilik"] == id_pengguna and item["nama_label_status"].lower() == nama.lower():
+        if (
+            item["id_pemilik"] == id_pengguna
+            and item["nama_label_status"].lower() == nama.lower()
+        ):
             utils.tampilan_error("Nama label sudah digunakan.")
             return
 
@@ -183,14 +166,10 @@ def tambah_label(id_pengguna):
         id_label_status=utils.id_berikutnya(label, "id_label_status"),
         id_pemilik=id_pengguna,
         nama_label_status=nama,
-        warna=warna
+        warna=warna,
     )
 
-    utils.tambah_data(
-        utils.file_data("label"),
-        utils.KOLOM_LABEL,
-        record
-    )
+    utils.tambah_data(utils.file_data("label"), utils.KOLOM_LABEL, record)
     print("Label berhasil ditambahkan.")
 
 
@@ -246,9 +225,7 @@ def perbarui_status(id_pengguna):
         return
 
     label = ambil_data("label", utils.KOLOM_LABEL)
-    label_saya = [
-        x for x in label if x["id_pemilik"] == id_pengguna
-    ]
+    label_saya = [x for x in label if x["id_pemilik"] == id_pengguna]
 
     if not label_saya:
         print("Anda belum memiliki label status.")
@@ -263,17 +240,13 @@ def perbarui_status(id_pengguna):
         utils.tampilan_error("ID label harus berupa angka.")
         return
 
-    pilihan = utils.cari_record(
-        label_saya, "id_label_status", int(id_pilihan)
-    )
+    pilihan = utils.cari_record(label_saya, "id_label_status", int(id_pilihan))
     if not pilihan:
         utils.tampilan_error("Label tidak ditemukan atau bukan milik Anda.")
         return
 
     subtugas = ambil_data("subtugas", utils.KOLOM_SUBTUGAS)
-    record_subtugas = utils.cari_record(
-        subtugas, "id_subtugas", tugas["id_subtugas"]
-    )
+    record_subtugas = utils.cari_record(subtugas, "id_subtugas", tugas["id_subtugas"])
 
     record_subtugas["id_label_status"] = pilihan["id_label_status"]
     record_subtugas["waktu_pembaruan"] = utils.waktu_sekarang()
@@ -282,15 +255,16 @@ def perbarui_status(id_pengguna):
     print("Status subtugas berhasil diperbarui.")
 
 
-def main():
+def main(id_pengguna=None):
     utils.siapkan_folder_data()
 
-    id_pengguna_text = input("Masukkan ID pengguna: ").strip()
-    if not utils.semua_angka(id_pengguna_text):
-        utils.tampilan_error("ID pengguna harus berupa angka.")
-        return
+    if id_pengguna is None:
+        id_pengguna_text = input("Masukkan ID pengguna: ").strip()
+        if not utils.semua_angka(id_pengguna_text):
+            utils.tampilan_error("ID pengguna harus berupa angka.")
+            return
+        id_pengguna = int(id_pengguna_text)
 
-    id_pengguna = int(id_pengguna_text)
     pengguna = ambil_data("pengguna", utils.KOLOM_PENGGUNA)
 
     if not utils.cari_record(pengguna, "id_pengguna", id_pengguna):

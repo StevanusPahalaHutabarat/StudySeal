@@ -4,6 +4,8 @@ import beranda
 import label_status
 import jadwal
 import kolaborasi
+import subtugas
+import status
 
 
 def menu_utama(pengguna):
@@ -42,12 +44,10 @@ def menu_utama(pengguna):
             kolaborasi.menu_kolaborasi(pengguna)
 
         elif pilihan == 6:
-            print("Fitur Subtugas menunggu modul subtugas.py dari Lister.")
-            utils.jeda()
+            subtugas.main()
 
         elif pilihan == 7:
-            print("Fitur Status per Anggota menunggu modul status.py dari Lister.")
-            utils.jeda()
+            status.ambil_data()
 
         else:
             login.logout()
