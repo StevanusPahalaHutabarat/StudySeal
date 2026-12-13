@@ -3,7 +3,7 @@ import time
 
 # root
 KOLOM_PENGGUNA = ("id_pengguna", "nama", "email", "kata_sandi")
-KOLOM_JADWAL = ("id_jadwal", "id_pemilik", "id_matkul", "hari", "jam_mulai", "jam_selesai", "ruangan")
+KOLOM_JADWAL = ("id_jadwal", "id_pemilik", "nama_matkul", "hari", "jam_mulai", "jam_selesai", "ruangan")
 KOLOM_TUGAS = ("id_tugas", "id_jadwal", "id_pemilik", "judul_tugas", "dekripsi", "tenggat_waktu", "status_tugas")
 KOLOM_ANGGOTA = ("id_anggota", "id_tugas", "id_pengguna", "peran", "status_undangan", "tanggal_undangan", "tanggal_bergabung")
 KOLOM_SUBTUGAS = ("id_subtugas", "id_tugas", "id_anggota", "id_label_status", "nama_subtugas", "dekripsi", "tenggat_waktu", "waktu_pembaruan")

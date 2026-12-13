@@ -55,8 +55,7 @@ def jadwalMilikPemilik(idJadwal, idPemilik):
     if not utils.file_ada(alamat):
         return False
 
-    kolomJadwal = ("id_jadwal", "id_pemilik", "nama_matkul", "hari", "jam_mulai", "jam_selesai", "ruangan")
-    jadwalKuliah = utils.baca_data(alamat, kolomJadwal)
+    jadwalKuliah = utils.baca_data(alamat, utils.KOLOM_JADWAL)
     jadwal = utils.cari_record(jadwalKuliah, "id_jadwal", idJadwal)
     if len(jadwal) == 0:
         return False
@@ -225,6 +224,3 @@ def menuTugas(idJadwal, idPemilik):
             hapusTugas(idJadwal, idPemilik)
         elif pilihan == 5:
             ubahStatusTugas(idJadwal, idPemilik)
-
-
-menuTugas(1, 1)
