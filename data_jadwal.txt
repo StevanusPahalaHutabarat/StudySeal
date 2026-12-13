@@ -1,0 +1,2 @@
+id_jadwal|id_pemilik|nama_matkul|hari|jam_mulai|jam_selesai|ruangan
+1|1|UAS Matdas|Jumat|19:00|20:00|
