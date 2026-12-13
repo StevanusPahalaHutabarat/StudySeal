@@ -121,8 +121,12 @@ def daftar_anggota(id_tugas, email_login):
     for a in baca_semua_anggota():
         if a["id_tugas"] == id_tugas:
             orang = utils.cari_record(semua_pengguna, "id_pengguna", a["id_pengguna"])
-            email_orang = orang["email"] if len(orang) > 0 else "-"
-            nama_orang = orang["nama"] if len(orang) > 0 else "-"
+            if len(orang) > 0:
+                email_orang = orang["email"]
+                nama_orang = orang["nama"]
+            else:
+                email_orang = "-"
+                nama_orang = "-"
             hasil.append(utils.buat_record(
                 id_anggota=a["id_anggota"],
                 id_tugas=a["id_tugas"],
@@ -190,11 +194,16 @@ def daftar_undangan_masuk(email_login):
                 if len(pemilik) > 0:
                     nama_pengirim = pemilik["nama"]
 
-            hasil.append({
-                "id_undangan": u["id_anggota"],
-                "tugas": tugas["judul_tugas"] if len(tugas) > 0 else "(tugas dihapus)",
-                "dari": nama_pengirim
-            })
+            if len(tugas) > 0:
+                judul_tugas = tugas["judul_tugas"]
+            else:
+                judul_tugas = "(tugas dihapus)"
+
+            hasil.append(utils.buat_record(
+                id_undangan=u["id_anggota"],
+                tugas=judul_tugas,
+                dari=nama_pengirim
+            ))
     return hasil
 
 
@@ -232,7 +241,10 @@ def menu_kolaborasi(pengguna):
             print(pesan)
 
         elif pilihan == 2:
-            tugas_saya = [t for t in baca_semua_tugas() if t["id_pemilik"] == id_pengguna]
+            tugas_saya = []
+            for t in baca_semua_tugas():
+                if t["id_pemilik"] == id_pengguna:
+                    tugas_saya.append(t)
             if len(tugas_saya) == 0:
                 utils.tampilan_error("Kamu belum memiliki tugas.")
                 continue
@@ -249,7 +261,10 @@ def menu_kolaborasi(pengguna):
             print(pesan)
 
         elif pilihan == 3:
-            tugas_saya = [t for t in baca_semua_tugas() if t["id_pemilik"] == id_pengguna]
+            tugas_saya = []
+            for t in baca_semua_tugas():
+                if t["id_pemilik"] == id_pengguna:
+                    tugas_saya.append(t)
             if len(tugas_saya) == 0:
                 utils.tampilan_error("Kamu belum memiliki tugas.")
                 continue

@@ -1,2 +1,0 @@
-id_pengguna|nama|email|kata_sandi
-1|Lister|listernatanaelh18@student.upi.edu|osamasonLone969

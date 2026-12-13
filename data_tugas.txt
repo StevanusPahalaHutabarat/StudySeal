@@ -1,1 +1,0 @@
-id_tugas|id_jadwal|id_pemilik|judul_tugas|dekripsi|tenggat_waktu|status_tugas

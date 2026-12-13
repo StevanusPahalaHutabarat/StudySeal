@@ -44,10 +44,10 @@ def menu_utama(pengguna):
             kolaborasi.menu_kolaborasi(pengguna)
 
         elif pilihan == 6:
-            subtugas.main()
+            subtugas.main(id_pengguna)
 
         elif pilihan == 7:
-            status.main()
+            status.main(id_pengguna)
 
         else:
             login.logout()

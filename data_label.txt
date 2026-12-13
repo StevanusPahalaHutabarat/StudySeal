@@ -1,5 +1,0 @@
-id_label_status|id_pemilik|nama_label_status|warna
-1|1|Belum Dikerjakan|abu-abu
-2|1|Dikerjakan|kuning
-3|1|Selesai|hijau
-4|1|testing|grey
