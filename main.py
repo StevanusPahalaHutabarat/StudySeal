@@ -47,7 +47,7 @@ def menu_utama(pengguna):
             subtugas.main()
 
         elif pilihan == 7:
-            status.ambil_data()
+            status.main()
 
         else:
             login.logout()
