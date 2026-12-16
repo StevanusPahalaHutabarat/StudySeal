@@ -64,6 +64,23 @@ def lihat_semua_tugas(id_pengguna, naik=True):
 
     return urutkan_bubble(hasil, naik)
 
+def cari_tugas(id_pengguna, kata_kunci, naik=True):
+    kunci = str(kata_kunci).strip().lower()
+    if kunci == "":
+        return []
+
+    semua_tugas = lihat_semua_tugas(id_pengguna, naik)
+    hasil = []
+
+    for t in semua_tugas:
+        cocok_id = utils.semua_angka(kunci) and t["id_tugas"] == int(kunci)
+        cocok_nama = kunci in t["judul_tugas"].lower()
+
+        if cocok_id or cocok_nama:
+            hasil.append(t)
+
+    return hasil
+
 def apakah_tugas_kolaborasi(id_tugas):
     semua_anggota = baca_semua_anggota()
     for a in semua_anggota:
@@ -83,6 +100,7 @@ def siapkan_tampilan(daftar_tugas):
         jenis = tampilkan_penanda(t["id_tugas"])
 
         record = utils.buat_record(
+            id_tugas=t["id_tugas"],
             judul_tugas=t["judul_tugas"],
             tenggat_waktu=t["tenggat_waktu"],
             jenis=jenis,
@@ -136,6 +154,7 @@ def buka_detail_tugas(id_pengguna, id_tugas):
         peran_user = "Anggota Kolaborasi (Hanya Lihat)"
 
     print(f"\n=== DETAIL TUGAS ({peran_user}) ===")
+    print("ID Tugas  :", t["id_tugas"])
     print("Judul     :", t["judul_tugas"])
     print("Deskripsi :", t["dekripsi"])
     print("Tenggat   :", t["tenggat_waktu"])
@@ -169,10 +188,10 @@ def menu_beranda(id_pengguna):
 
         daftar = lihat_semua_tugas(id_pengguna, naik)
         data_tabel = siapkan_tampilan(daftar)
-        utils.cetak_table(data_tabel, ["judul_tugas", "tenggat_waktu", "jenis", "status_tugas"])
+        utils.cetak_table(data_tabel, ["id_tugas", "judul_tugas", "tenggat_waktu", "jenis", "status_tugas"])
 
-        utils.cetak_menu("MENU BERANDA", "Buka detail tugas", "Balik urutan (naik/turun)", "Kembali")
-        pilihan = utils.input_menu_angka(3)
+        utils.cetak_menu("MENU BERANDA", "Buka detail tugas", "Cari tugas (ID / nama)", "Balik urutan (naik/turun)", "Kembali")
+        pilihan = utils.input_menu_angka(4)
 
         if pilihan == 1:
             if len(daftar) == 0:
@@ -184,6 +203,25 @@ def menu_beranda(id_pengguna):
                     id_dipilih = daftar[nomor - 1]["id_tugas"]
                     buka_detail_tugas(id_pengguna, id_dipilih)
         elif pilihan == 2:
+            if len(daftar) == 0:
+                utils.tampilan_error("Belum ada tugas.")
+            else:
+                kata_kunci = utils.input_optional("Masukkan ID atau nama tugas (kosong = batal) : ")
+                if kata_kunci != "":
+                    hasil = cari_tugas(id_pengguna, kata_kunci, naik)
+                    print(f"\n--- Hasil Pencarian: {kata_kunci} ---")
+                    if len(hasil) == 0:
+                        utils.tampilan_error("Tugas tidak ditemukan.")
+                        utils.jeda()
+                    else:
+                        data_hasil = siapkan_tampilan(hasil)
+                        utils.cetak_table(data_hasil, ["id_tugas", "judul_tugas", "tenggat_waktu", "jenis", "status_tugas"])
+                        print("Pilih nomor tugas untuk buka detail (0 = kembali)")
+                        nomor = utils.input_menu_angka(len(hasil), True)
+                        if nomor > 0:
+                            id_dipilih = hasil[nomor - 1]["id_tugas"]
+                            buka_detail_tugas(id_pengguna, id_dipilih)
+        elif pilihan == 3:
             if naik:
                 naik = False
             else:
