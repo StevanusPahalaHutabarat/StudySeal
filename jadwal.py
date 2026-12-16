@@ -44,10 +44,10 @@ def lihatJadwal(idPemilik):
 
 
 def tambahJadwal(idPemilik):
-    namaMatkul = utils.input_wajib("Nama mata kuliah : ")
-    hari = utils.kapital_awal(utils.input_wajib("Hari : "))
-    jamMulai = utils.input_wajib("Jam mulai (HH:MM) : ")
-    jamSelesai = utils.input_wajib("Jam selesai (HH:MM) : ")
+    namaMatkul = utils.input_wajib("Nama mata kuliah       : ")
+    hari = utils.kapital_awal(utils.input_wajib("Hari (Senin-Minggu)    : "))
+    jamMulai = utils.input_wajib("Jam mulai (HH:MM)      : ")
+    jamSelesai = utils.input_wajib("Jam selesai (HH:MM)    : ")
     ruangan = utils.input_optional("Ruangan (boleh kosong) : ")
     if not dataJadwalValid(hari, jamMulai, jamSelesai):
         return False
@@ -88,10 +88,10 @@ def editJadwal(idPemilik):
         return False
 
     print("Masukkan data jadwal yang baru.")
-    namaMatkul = utils.input_wajib("Nama mata kuliah : ")
-    hari = utils.kapital_awal(utils.input_wajib("Hari : "))
-    jamMulai = utils.input_wajib("Jam mulai (HH:MM) : ")
-    jamSelesai = utils.input_wajib("Jam selesai (HH:MM) : ")
+    namaMatkul = utils.input_wajib("Nama mata kuliah       : ")
+    hari = utils.kapital_awal(utils.input_wajib("Hari (Senin-Minggu)    : "))
+    jamMulai = utils.input_wajib("Jam mulai (HH:MM)      : ")
+    jamSelesai = utils.input_wajib("Jam selesai (HH:MM)    : ")
     ruangan = utils.input_optional("Ruangan (boleh kosong) : ")
     if not dataJadwalValid(hari, jamMulai, jamSelesai):
         return False

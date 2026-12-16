@@ -63,43 +63,91 @@ def input_menu_angka(jumlah_pilihan, nol_batas=False):
         batas_bawah = 1
 
     while True:
-        text = input("Pilih (angka): ").strip()
+        text = input("Pilih (angka) : ").strip()
         if not semua_angka(text):
-            tampilan_error("Masukan angka saja")
+            tampilan_error("Masukkan angka saja.")
         else:
             angka = int(text)
             if angka >= batas_bawah and angka <= jumlah_pilihan:
                 return angka
             else:
-                tampilan_error(f"Pilihan harus antara {batas_bawah} dan {jumlah_pilihan}")
+                tampilan_error(f"Pilihan harus antara {batas_bawah} dan {jumlah_pilihan}.")
 
 def konfirmasi_hapus(nama_item="data ini"):
     while True:
-        jawaban = input(f"yakin menghapus item {nama_item}? (Y/n)").strip().lower()
+        jawaban = input(f"Yakin menghapus '{nama_item}'? (Y/n) : ").strip().lower()
         if jawaban == "y" or jawaban == "":
             return True
         elif jawaban == "n":
             return False
         else:
-            tampilan_error("Jawab dengan y atau n")
+            tampilan_error("Jawab dengan y atau n.")
+
+def email_valid(email):
+    if " " in email or "," in email or "|" in email:
+        return False
+
+    bagian = email.split("@")
+    if len(bagian) != 2:
+        return False
+
+    nama_user = bagian[0]
+    domain = bagian[1]
+
+    if nama_user == "":
+        return False
+    if not domain.endswith(".com"):
+        return False
+
+    nama_domain = domain[:-4]
+    if nama_domain == "" or nama_domain.startswith(".") or nama_domain.endswith("."):
+        return False
+
+    return True
 
 def cetak_table(data, kolom_tampil):
     if len(data) == 0:
         print("(belum ada data)")
         return
 
-    header = "no. "
+    lebar = [len("No")]
     for kolom in kolom_tampil:
-        header = header + " / " + kolom
-    print(header)
+        lebar.append(len(kolom))
 
     nomor = 1
     for baris in data:
-        text_baris = str(nomor) + ". "
-        for kolom in kolom_tampil:
-            text_baris = text_baris + " / " + str(baris[kolom])
-        print(text_baris)
+        if len(str(nomor)) > lebar[0]:
+            lebar[0] = len(str(nomor))
+        for i in range(len(kolom_tampil)):
+            isi = str(baris[kolom_tampil[i]])
+            if isi == "":
+                isi = "-"
+            if len(isi) > lebar[i + 1]:
+                lebar[i + 1] = len(isi)
         nomor += 1
+
+    garis = "+"
+    for p in lebar:
+        garis = garis + "-" * (p + 2) + "+"
+
+    print(garis)
+    header = "| " + "No".ljust(lebar[0]) + " |"
+    for i in range(len(kolom_tampil)):
+        header = header + " " + kolom_tampil[i].ljust(lebar[i + 1]) + " |"
+    print(header)
+    print(garis)
+
+    nomor = 1
+    for baris in data:
+        teks_baris = "| " + str(nomor).ljust(lebar[0]) + " |"
+        for i in range(len(kolom_tampil)):
+            isi = str(baris[kolom_tampil[i]])
+            if isi == "":
+                isi = "-"
+            teks_baris = teks_baris + " " + isi.ljust(lebar[i + 1]) + " |"
+        print(teks_baris)
+        nomor += 1
+    print(garis)
 
 def jeda():
     input("Tekan Enter untuk lanjut...")

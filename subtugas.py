@@ -111,9 +111,9 @@ def tambah_subtugas(id_tugas):
         return
 
     print("\n=== TAMBAH SUBTUGAS ===")
-    nama = utils.input_wajib("Nama subtugas: ")
-    deskripsi = utils.input_optional("Deskripsi: ")
-    tenggat = utils.input_wajib("Tenggat waktu (YYYY-MM-DD): ")
+    nama = utils.input_wajib("Nama subtugas               : ")
+    deskripsi = utils.input_optional("Deskripsi (boleh kosong)    : ")
+    tenggat = utils.input_wajib("Tenggat waktu (YYYY-MM-DD)  : ")
 
     if not utils.tanggal_valid(tenggat):
         utils.tampilan_error("Format tenggat harus YYYY-MM-DD.")
@@ -146,9 +146,9 @@ def edit_subtugas(id_tugas):
         return
 
     print("Kosongkan input jika tidak ingin mengubah nilai.")
-    nama = utils.input_optional("Nama baru: ")
-    deskripsi = utils.input_optional("Deskripsi baru: ")
-    tenggat = utils.input_optional("Tenggat baru (YYYY-MM-DD): ")
+    nama = utils.input_optional("Nama baru (kosong = tetap)       : ")
+    deskripsi = utils.input_optional("Deskripsi baru (kosong = tetap)  : ")
+    tenggat = utils.input_optional("Tenggat baru (YYYY-MM-DD)        : ")
 
     if nama != "":
         target["nama_subtugas"] = nama

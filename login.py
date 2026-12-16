@@ -51,6 +51,11 @@ def email_terdaftar(email):
 
 def login(name, email, password):
     global pengguna_aktif
+    if not utils.email_valid(email):
+        pengguna_aktif = {}
+        print("Login Gagal: email harus memakai format nama@domain.com")
+        return False
+
     pengguna = utils.cari_record(baca_semua_pengguna(), "nama", name)
 
     sukses = False
@@ -77,13 +82,8 @@ def register(name, email, password):
     elif nama_terdaftar(name):
         error.append("nama sudah terdaftar")
 
-    simbol = 0
-    for huruf in email:
-        if huruf == "@":
-            simbol += 1
-
-    if simbol != 1 or "." not in email:
-        error.append("email tidak valid")
+    if not utils.email_valid(email):
+        error.append("email harus memakai format nama@domain.com")
     elif "," in email:
         error.append("email tidak boleh memakai tanda koma")
     elif email_terdaftar(email):
@@ -121,15 +121,16 @@ def register(name, email, password):
 def access(option):
     global name
     if option.lower() == "login":
-        name = utils.input_optional("Masukkan Nama : ")
-        email = utils.input_optional("Masukkan Email : ").lower()
-        password = utils.input_optional("Masukan Password : ")
+        print("\n--- Masuk Akun StudySEAL ---")
+        name = utils.input_optional("Masukkan Nama             : ")
+        email = utils.input_optional("Masukkan email)          : ").lower()
+        password = utils.input_optional("Masukkan Password         : ")
         return login(name, email, password)
     else:
-        print("Masukan Username, Email, dan Password anda yang baru")
-        name = utils.input_optional("Masukkan Nama : ")
-        email = utils.input_optional("Masukkan Email : ").lower()
-        password = utils.input_optional("Masukan Password : ")
+        print("\n--- Daftar Akun StudySEAL ---")
+        name = utils.input_optional("Masukkan Nama             : ")
+        email = utils.input_optional("Masukkan Email           : ").lower()
+        password = utils.input_optional("Masukkan Password     : ")
         register(name, email, password)
         return False
 
