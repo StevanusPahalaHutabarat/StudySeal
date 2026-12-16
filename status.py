@@ -162,14 +162,14 @@ def cari_label(id_pengguna):
 
 def tambah_label(id_pengguna):
     label = ambil_data("label", utils.KOLOM_LABEL)
-    nama = utils.input_wajib("Nama label baru: ")
+    nama = utils.input_wajib("Nama label baru            : ")
 
     for item in label:
         if item["id_pemilik"] == id_pengguna and item["nama_label_status"].lower() == nama.lower():
             utils.tampilan_error("Nama label sudah digunakan.")
             return
 
-    warna = utils.input_optional("Warna label (boleh kosong): ")
+    warna = utils.input_optional("Warna label (boleh kosong) : ")
     record = utils.buat_record(
         id_label_status=utils.id_berikutnya(label, "id_label_status"),
         id_pemilik=id_pengguna,
@@ -192,8 +192,8 @@ def edit_label(id_pengguna):
         utils.tampilan_error("Label tidak ditemukan.")
         return
 
-    nama_baru = utils.input_wajib("Nama label baru: ")
-    warna_baru = utils.input_optional("Warna baru (kosong = tidak diubah): ")
+    nama_baru = utils.input_wajib("Nama label baru                    : ")
+    warna_baru = utils.input_optional("Warna baru (kosong = tidak diubah) : ")
 
     for lainnya in label:
         if (

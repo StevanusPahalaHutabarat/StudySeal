@@ -98,8 +98,8 @@ def tambahTugas(idJadwal, idPemilik):
     if not aksesJadwal(idJadwal, idPemilik):
         return False
 
-    judulTugas = utils.input_wajib("Judul tugas : ")
-    deskripsi = utils.input_optional("Deskripsi (boleh kosong) : ")
+    judulTugas = utils.input_wajib("Judul tugas                : ")
+    deskripsi = utils.input_optional("Deskripsi (boleh kosong)   : ")
     tenggat = utils.input_wajib("Tenggat (YYYY-MM-DD HH:MM) : ")
     if not tenggatValid(tenggat):
         utils.tampilan_error("Tanggal atau jam tidak valid. Gunakan YYYY-MM-DD HH:MM.")
@@ -142,8 +142,8 @@ def editTugas(idJadwal, idPemilik):
         return False
 
     print("Masukkan data tugas yang baru.")
-    judulTugas = utils.input_wajib("Judul tugas : ")
-    deskripsi = utils.input_optional("Deskripsi (boleh kosong) : ")
+    judulTugas = utils.input_wajib("Judul tugas                : ")
+    deskripsi = utils.input_optional("Deskripsi (boleh kosong)   : ")
     tenggat = utils.input_wajib("Tenggat (YYYY-MM-DD HH:MM) : ")
     if not tenggatValid(tenggat):
         utils.tampilan_error("Tanggal atau jam tidak valid. Data tidak disimpan.")
